@@ -1,0 +1,10 @@
+.git
+.github
+app/vendor
+app/var
+app/.env.local
+app/.env.*.local
+infrastructure
+
+.env
+app/.env.*.local
