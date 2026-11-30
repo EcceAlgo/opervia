@@ -1,0 +1,39 @@
+{% extends 'layouts/public.html.twig' %}
+{% form_theme form 'bootstrap_5_layout.html.twig' %}
+{% block title %}Demander une prestation{% endblock %}
+{% block content %}
+    <div class="op-container op-request">
+        <p class="op-eyebrow">Demande de prestation</p>
+        {% set references = app.flashes('request_reference') %}
+        {% if references %}
+            <h1>Votre demande a été reçue</h1>
+            <div class="op-work-panel mt-4" role="status">
+                <p class="mb-2">Conservez la référence de votre demande.</p>
+                {% for reference in references %}<strong>{{ reference }}</strong>{% endfor %}
+            </div>
+            <a class="op-button op-button--secondary mt-4" href="{{ path('app_home') }}">Retour à l’accueil</a>
+        {% else %}
+            <h1>Demander une prestation</h1>
+            <p class="text-secondary">Indiquez vos coordonnées, le lieu et les prestations souhaitées.</p>
+            {{ form_start(form, {attr: {class: 'op-work-panel mt-4'}}) }}
+                {{ form_errors(form) }}
+                <div class="op-request-grid">
+                    <fieldset><legend>Vos coordonnées</legend>{{ form_errors(form.customer) }}{{ form_widget(form.customer) }}</fieldset>
+                    <fieldset><legend>Adresse d’intervention</legend>{{ form_errors(form.address) }}{{ form_widget(form.address) }}</fieldset>
+                </div>
+                <fieldset>
+                    <legend>Votre demande</legend>
+                    {% if form.serviceTypes.vars.choices is empty %}
+                        <p class="text-secondary">Aucune prestation n’est actuellement disponible.</p>
+                    {% endif %}
+                    {{ form_row(form.serviceTypes) }}
+                    {{ form_row(form.description) }}
+                    {{ form_row(form.requestedFor) }}
+                </fieldset>
+                {{ form_row(form.website, {row_attr: {hidden: true}}) }}
+                {% if form._token is defined %}{{ form_widget(form._token, {attr: {'data-controller': 'csrf-protection'}}) }}{% endif %}
+                <button class="op-button op-button--primary" type="submit" {% if form.serviceTypes.vars.choices is empty %}disabled{% endif %}>Envoyer ma demande</button>
+            {{ form_end(form) }}
+        {% endif %}
+    </div>
+{% endblock %}

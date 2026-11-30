@@ -99,7 +99,7 @@ class Employee
         return $this->account;
     }
 
-    public function setAccount(User $account): static
+    public function setAccount(?User $account): static
     {
         $this->account = $account;
 

@@ -1,0 +1,19 @@
+<p class="notice">Document de démonstration · conformité réglementaire à vérifier.</p>
+<dl>
+    <dt>Commande</dt><dd>{{ invoice.serviceOrder.reference }}</dd>
+    <dt>Date d’émission</dt><dd>{{ invoice.issuedAt ? invoice.issuedAt|date('d/m/Y', 'Europe/Paris') : 'Non émise' }}</dd>
+    {% if invoice.dueAt %}<dt>Échéance</dt><dd>{{ invoice.dueAt|date('d/m/Y', 'Europe/Paris') }}</dd>{% endif %}
+    {% if invoice.details %}
+        <dt>Destinataire</dt><dd>{{ invoice.details.customer }}</dd>
+        <dt>Adresse d’intervention</dt><dd>{{ invoice.details.address }}</dd>
+    {% endif %}
+</dl>
+{% if invoice.details %}
+    <div class="table-responsive">
+        <table class="table table-vcenter">
+            <thead><tr><th scope="col">Intervention</th><th scope="col">Description</th><th scope="col">Montant</th></tr></thead>
+            <tbody>{% for line in invoice.details.lines %}<tr><td>{{ line.reference }}</td><td>{{ line.description }}</td><td>{{ line.price|number_format(2, ',', ' ') }} €</td></tr>{% endfor %}</tbody>
+        </table>
+    </div>
+{% endif %}
+<p><strong>Total {{ invoice.totalAmount|number_format(2, ',', ' ') }} €</strong></p>

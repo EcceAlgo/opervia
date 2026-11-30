@@ -78,7 +78,7 @@ class Qualification
         return $this->maxActiveInterventions;
     }
 
-    public function setMaxActiveInterventions(int $maxActiveInterventions): static
+    public function setMaxActiveInterventions(?int $maxActiveInterventions): static
     {
         $this->maxActiveInterventions = $maxActiveInterventions;
 

@@ -45,6 +45,19 @@ class Address
     #[Assert\NotNull]
     private ?Customer $customer = null;
 
+    #[ORM\Column(options: ['default' => false])]
+    private bool $archived = false;
+
+    public function isArchived(): bool
+    {
+        return $this->archived;
+    }
+
+    public function archive(): void
+    {
+        $this->archived = true;
+    }
+
     /**
      * @var Collection<int, ServiceOrder>
      */
@@ -113,9 +126,9 @@ class Address
         return $this->country;
     }
 
-    public function setCountry(string $country): static
+    public function setCountry(?string $country): static
     {
-        $this->country = strtoupper(trim($country));
+        $this->country = $country !== null ? strtoupper(trim($country)) : null;
 
         return $this;
     }

@@ -97,7 +97,7 @@
     display: none;
 }
 
-@media (max-width: 61.999rem) {
+@media (max-width: 75.999rem) {
     [data-op-js] .op-menu-toggle {
         display: grid;
     }
@@ -603,7 +603,7 @@
     }
 }
 
-@media (min-width: 62rem) {
+@media (min-width: 76rem) {
     .op-navbar-inner {
         display: grid;
         grid-template-columns: auto minmax(0, 1fr);

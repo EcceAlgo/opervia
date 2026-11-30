@@ -8,6 +8,7 @@ import './styles/app.css';
 import './styles/themes.css';
 import './styles/landing.css';
 import './styles/auth.css';
+import './styles/work.css';
 
 import {
     createIcons, ArrowLeft, ArrowRight, CalendarDays, Check, CircleAlert,

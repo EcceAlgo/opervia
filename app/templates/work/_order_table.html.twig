@@ -1,0 +1,20 @@
+{% import 'work/_ui.html.twig' as ui %}
+{% if items %}
+    <div class="table-responsive">
+        <table class="table table-vcenter">
+            <thead><tr><th scope="col">Référence</th><th scope="col">Client</th><th scope="col">Statut</th><th scope="col">Réception</th></tr></thead>
+            <tbody>
+                {% for item in items %}
+                    <tr>
+                        <td><a href="{{ path('manager_order', {id: item.id}) }}">{{ item.reference }}</a></td>
+                        <td>{{ item.customer.companyName ?: item.customer.firstName ~ ' ' ~ item.customer.lastName }}</td>
+                        <td>{{ ui.badge(item.status.value) }}</td>
+                        <td>{{ item.createdAt|date('d/m/Y', 'Europe/Paris') }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <p class="mb-0">Aucune commande à afficher.</p>
+{% endif %}

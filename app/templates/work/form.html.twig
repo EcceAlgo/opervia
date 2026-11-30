@@ -1,0 +1,15 @@
+{% extends 'layouts/work.html.twig' %}
+{% form_theme form 'bootstrap_5_layout.html.twig' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+    <a href="{{ back }}">Retour</a>
+    <h1 class="mt-3">{{ title }}</h1>
+    {{ form_start(form, {attr: {class: 'op-work-panel mt-3 op-work-form'}}) }}
+        {{ form_errors(form) }}
+        {% for field in form %}
+            {% if field.vars.name != '_token' %}{{ form_row(field) }}{% endif %}
+        {% endfor %}
+        {% if form._token is defined %}{{ form_widget(form._token, {attr: {'data-controller': 'csrf-protection'}}) }}{% endif %}
+        <button class="op-button op-button--primary" type="submit">Enregistrer</button>
+    {{ form_end(form) }}
+{% endblock %}

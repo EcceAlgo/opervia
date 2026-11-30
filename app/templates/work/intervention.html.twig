@@ -1,0 +1,56 @@
+{% extends 'layouts/work.html.twig' %}
+{% import 'work/_ui.html.twig' as ui %}
+{% block title %}Intervention {{ intervention.reference }}{% endblock %}
+{% block content %}
+    <a href="{{ manager ? path('manager_order', {id: intervention.serviceOrder.id}) : path('employee_dashboard') }}">{{ manager ? 'Retour à la commande' : 'Retour à mes interventions' }}</a>
+    {% set status = intervention.status.value %}
+    <div class="op-work-heading mt-3"><h1>{{ intervention.reference }}</h1>{{ ui.badge(status) }}</div>
+    <div class="op-work-panel my-4">
+        <h2>{{ intervention.serviceType.name }}</h2>
+        <p class="op-work-description">{{ intervention.description }}</p>
+        <dl>
+            <dt>Adresse</dt><dd>{% include 'work/_address.html.twig' with {address: intervention.serviceOrder.address} only %}</dd>
+            <dt>Planification</dt><dd>{{ intervention.scheduledAt ? intervention.scheduledAt|date('d/m/Y à H:i', 'Europe/Paris') : 'À planifier' }}</dd>
+            {% if manager %}
+                <dt>Employé</dt><dd>{{ intervention.employee ? intervention.employee.firstName ~ ' ' ~ intervention.employee.lastName : 'À affecter' }}</dd>
+                <dt>Tarif</dt><dd>{{ intervention.price is not null ? intervention.price|number_format(2, ',', ' ') ~ ' €' : 'À définir' }}</dd>
+            {% endif %}
+            {% if intervention.completedAt %}<dt>Terminée le</dt><dd>{{ intervention.completedAt|date('d/m/Y à H:i', 'Europe/Paris') }}</dd>{% endif %}
+        </dl>
+    </div>
+
+    <div class="op-work-actions mb-4">
+        {% if manager %}
+            {% if open and status in ['pending', 'assigned'] %}
+                <a class="op-button op-button--secondary" href="{{ path('manager_intervention_edit', {id: intervention.id, operation: 'planning'}) }}">Modifier la planification</a>
+                <a class="op-button op-button--primary" href="{{ path('manager_intervention_edit', {id: intervention.id, operation: 'assignment'}) }}">{{ intervention.employee ? 'Réaffecter' : 'Affecter un employé' }}</a>
+            {% endif %}
+            {% if open and status not in ['cancelled', 'completed'] %}
+                {{ ui.action(path('manager_intervention_cancel', {id: intervention.id}), 'intervention_cancel_' ~ intervention.id, 'Annuler l’intervention') }}
+            {% endif %}
+            {% if status == 'completed' and not intervention.serviceOrder.invoice %}
+                <a class="op-button op-button--secondary" href="{{ path('manager_intervention_edit', {id: intervention.id, operation: 'price'}) }}">Modifier le tarif</a>
+            {% endif %}
+        {% elseif status in ['assigned', 'in_progress'] %}
+            {% set transition = status == 'assigned' ? 'start' : 'complete' %}
+            {{ ui.action(path('employee_intervention_transition', {id: intervention.id, transition: transition}),
+                'employee_' ~ transition ~ '_' ~ intervention.id, status == 'assigned' ? 'Commencer l’intervention' : 'Terminer l’intervention', true) }}
+        {% endif %}
+    </div>
+    {% if manager and open and status in ['pending', 'assigned'] %}
+        <section class="op-work-panel"><h2>Capacité d’affectation</h2>
+            <div class="table-responsive">
+                <table class="table table-vcenter">
+                    <thead><tr><th scope="col">Employé</th><th scope="col">Qualification</th><th scope="col">Utilisée</th><th scope="col">Restante</th></tr></thead>
+                    <tbody>
+                        {% for employee in employees %}
+                            {% set capacity = employee.qualification.maxActiveInterventions %}
+                            {% set used = counts[employee.id] ?? 0 %}
+                            <tr><td>{{ employee.firstName }} {{ employee.lastName }}</td><td>{{ employee.qualification.name }}</td><td>{{ used }}/{{ capacity }}</td><td>{{ max(0, capacity - used) }}</td></tr>
+                        {% else %}<tr><td colspan="4">Aucun compte employé actif.</td></tr>{% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    {% endif %}
+{% endblock %}

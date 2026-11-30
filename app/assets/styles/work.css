@@ -1,0 +1,167 @@
+.op-request {
+    max-width: 67rem;
+    padding-block: clamp(2rem, 5vw, 4.5rem);
+}
+
+.op-request-grid, .op-work-detail, .op-work-metrics {
+    display: grid;
+    gap: 1rem;
+}
+
+.op-request fieldset {
+    min-width: 0;
+    margin-bottom: .75rem;
+}
+
+.op-work-header, .op-work-header > div, .op-work-heading, .op-work-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .65rem;
+}
+
+.op-work-header {
+    justify-content: space-between;
+    padding: .75rem clamp(1rem, 3vw, 2rem);
+    border-bottom: 1px solid var(--op-border);
+    background: var(--op-surface);
+}
+
+.op-work-shell {
+    min-height: calc(100vh - 4.5rem);
+}
+
+.op-work-sidebar {
+    padding: .65rem 1rem;
+    border-bottom: 1px solid var(--op-border);
+    background: var(--op-surface);
+}
+
+.op-work-sidebar nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .2rem;
+}
+
+.op-work-sidebar a {
+    padding: .65rem .75rem;
+    border-radius: var(--op-radius-sm);
+    color: var(--op-text);
+    text-decoration: none;
+    font-weight: 650;
+}
+
+.op-work-sidebar a:hover, .op-work-sidebar a:focus-visible {
+    color: var(--op-primary);
+    background: var(--op-highlight);
+}
+
+.op-work-main {
+    min-width: 0;
+    padding: clamp(1rem, 4vw, 3rem);
+}
+
+.op-work-main h1, .op-work-main h2, .op-request h1 {
+    color: var(--op-text);
+    font-weight: 800;
+    letter-spacing: -.035em;
+    overflow-wrap: anywhere;
+}
+
+.op-work-main h1, .op-request h1 {
+    margin-bottom: .35rem;
+    font-size: clamp(1.65rem, 4vw, 2.5rem);
+}
+
+.op-work-main h2 {
+    font-size: 1.2rem;
+}
+
+.op-work-heading {
+    justify-content: space-between;
+}
+
+.op-work-panel {
+    min-width: 0;
+    padding: clamp(.9rem, 2.5vw, 1.5rem);
+    border: 1px solid var(--op-border);
+    border-radius: var(--op-radius-lg);
+    background: var(--op-surface);
+}
+
+.op-work-panel dl {
+    margin-bottom: 0;
+    overflow-wrap: anywhere;
+}
+
+.op-work-metrics {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+}
+
+.op-work-metrics strong {
+    display: block;
+    margin-top: .4rem;
+    color: var(--op-primary);
+    font-size: 1.8rem;
+}
+
+.op-work-badge {
+    display: inline-block;
+    padding: .3rem .65rem;
+    border-radius: 999px;
+    color: var(--op-primary);
+    background: var(--op-highlight);
+    font-weight: 700;
+}
+
+.op-work-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: .65rem;
+    margin-block: 1rem;
+}
+
+.op-work-filters label {
+    flex: 1 0 min(100%, 12rem);
+    max-width: 21rem;
+    font-weight: 650;
+}
+
+.op-work-form {
+    width: min(100%, 43rem);
+}
+
+.op-work-description {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.op-work-main a:not(.op-button) {
+    color: var(--op-primary);
+}
+
+.op-request .form-control, .op-request .form-select,
+.op-work-main .form-control, .op-work-main .form-select {
+    border-color: var(--op-control-border);
+}
+
+@media (min-width: 46rem) {
+    .op-request-grid, .op-work-detail {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .op-work-shell {
+        display: grid;
+        grid-template-columns: minmax(10rem, 14rem) minmax(0, 1fr);
+    }
+
+    .op-work-sidebar {
+        border-bottom: 0;
+        border-right: 1px solid var(--op-border);
+    }
+
+    .op-work-sidebar nav {
+        display: grid;
+    }
+}

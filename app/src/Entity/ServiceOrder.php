@@ -36,6 +36,14 @@ class ServiceOrder
     #[ORM\Column]
     private ?\DateTimeImmutable $createdAt = null;
 
+    #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $requestedFor = null;
+
+    /** @var Collection<int, ServiceType> */
+    #[ORM\ManyToMany(targetEntity: ServiceType::class)]
+    #[ORM\JoinTable(name: 'service_order_requested_type')]
+    private Collection $requestedServiceTypes;
+
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $validatedAt = null;
 
@@ -64,6 +72,39 @@ class ServiceOrder
     {
         $this->createdAt = new \DateTimeImmutable();
         $this->interventions = new ArrayCollection();
+        $this->requestedServiceTypes = new ArrayCollection();
+    }
+
+    public function getRequestedFor(): ?\DateTimeImmutable
+    {
+        return $this->requestedFor;
+    }
+
+    public function setRequestedFor(?\DateTimeImmutable $requestedFor): static
+    {
+        $this->requestedFor = $requestedFor;
+
+        return $this;
+    }
+
+    /** @return Collection<int, ServiceType> */
+    public function getRequestedServiceTypes(): Collection
+    {
+        return $this->requestedServiceTypes;
+    }
+
+    /** @param iterable<ServiceType> $serviceTypes */
+    public function replaceRequestedServiceTypes(iterable $serviceTypes): void
+    {
+        foreach ($this->requestedServiceTypes->toArray() as $current) {
+            $this->requestedServiceTypes->removeElement($current);
+        }
+
+        foreach ($serviceTypes as $serviceType) {
+            if (!$this->requestedServiceTypes->contains($serviceType)) {
+                $this->requestedServiceTypes->add($serviceType);
+            }
+        }
     }
     public function getId(): ?int
     {
