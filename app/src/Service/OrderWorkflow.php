@@ -67,8 +67,12 @@ final class OrderWorkflow
     public function complete(ServiceOrder $order): void
     {
         $this->withOrder($order, function (ServiceOrder $order): void {
-            WorkflowRules::require(WorkflowRules::isOpen($order) && WorkflowRules::canComplete($this->interventions($order)),
+            $interventions = $this->interventions($order);
+            WorkflowRules::require(WorkflowRules::isOpen($order) && WorkflowRules::canComplete($interventions),
                 'Clôturez les interventions non annulées et assurez-vous qu’au moins une intervention a été réalisée.');
+            $missing = WorkflowRules::missingRequestedTypes($order, $interventions);
+            WorkflowRules::require($missing === [], 'Prestations demandées restant à réaliser : '.implode(', ',
+                array_map(static fn (ServiceType $type) => $type->getName(), $missing)));
             $order->setStatus(OrderStatus::COMPLETED)->setCompletedAt(new \DateTimeImmutable());
         });
     }
@@ -79,6 +83,7 @@ final class OrderWorkflow
     ): ServiceOrder {
         $write = function (ServiceOrder $current) use ($customer, $address, $description, $requestedFor, $serviceTypes): ServiceOrder {
             WorkflowRules::require($current->getStatus() === OrderStatus::PENDING, 'Seule une commande en attente peut être modifiée.');
+            WorkflowRules::require($current->isManual(), 'La demande d’origine doit être conservée.');
             EntityLock::refresh($this->entityManager, $customer, LockMode::PESSIMISTIC_READ);
             EntityLock::refresh($this->entityManager, $address, LockMode::PESSIMISTIC_READ);
             WorkflowRules::require($address->getCustomer()?->getId() === $customer->getId(), 'L’adresse doit appartenir au client sélectionné.');
@@ -91,7 +96,7 @@ final class OrderWorkflow
         };
 
         return $order ? $this->withOrder($order, $write) : $this->entityManager->wrapInTransaction(
-            static fn () => $write((new ServiceOrder())->setReference(Reference::generate('CMD')))
+            static fn () => $write((new ServiceOrder())->markAsManual()->setReference(Reference::generate('CMD')))
         );
     }
 
@@ -103,10 +108,15 @@ final class OrderWorkflow
                 WorkflowRules::require(in_array($intervention->getStatus(), [InterventionStatus::PENDING, InterventionStatus::ASSIGNED], true),
                     'Seule une intervention en attente ou affectée peut être replanifiée.');
             } else {
+                WorkflowRules::require(WorkflowRules::canAddIntervention($order), 'Cette commande ne contient aucune prestation demandée.');
                 $intervention = (new Intervention())->setReference(Reference::generate('INT'))->setServiceOrder($order);
             }
             EntityLock::refresh($this->entityManager, $type, LockMode::PESSIMISTIC_READ);
-            WorkflowRules::require($type->isActive() || $intervention->getServiceType()?->getId() === $type->getId(), 'Ce type de prestation est désactivé.');
+            $requested = $order->getRequestedServiceTypes();
+            $preservesExistingType = $intervention->getServiceType()?->getId() === $type->getId();
+            WorkflowRules::require($preservesExistingType || $requested->contains($type) ||
+                ($requested->isEmpty() && $order->isManual() && $type->isActive()),
+                'Sélectionnez une prestation demandée pour cette commande.');
             $intervention->setServiceType($type)->setDescription($description)->setScheduledAt($scheduledAt)
                 ->setPrice($price === null ? null : str_replace(',', '.', $price));
             $this->entityManager->persist($intervention);
@@ -142,7 +152,8 @@ final class OrderWorkflow
     {
         $this->withIntervention($intervention, function (ServiceOrder $order, Intervention $intervention) use ($actor, $complete): void {
             EntityLock::refresh($this->entityManager, $actor, LockMode::PESSIMISTIC_READ);
-            WorkflowRules::require($actor->isActive() && $intervention->getEmployee()?->getAccount()?->getId() === $actor->getId(),
+            WorkflowRules::require($actor->isActive() && $actor->hasEmployeeRoleOnly() &&
+                $intervention->getEmployee()?->getAccount()?->getId() === $actor->getId(),
                 'Cette intervention ne vous est plus affectée.');
             WorkflowRules::require(WorkflowRules::isOpen($order), 'La commande est clôturée.');
             $now = new \DateTimeImmutable();

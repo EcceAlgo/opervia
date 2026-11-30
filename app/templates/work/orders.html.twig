@@ -4,7 +4,7 @@
 {% block content %}
     <div class="op-work-heading">
         <h1>Commandes</h1>
-        <a class="op-button op-button--primary" href="{{ path('manager_order_new') }}">Nouvelle commande</a>
+        <a class="op-button op-button--primary" href="{{ path('manager_order_new') }}">Saisir une commande manuelle</a>
     </div>
     {{ ui.filters(q, statuses, status) }}
     <div class="op-work-panel">{% include 'work/_order_table.html.twig' with {items: items} only %}</div>

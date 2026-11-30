@@ -3,11 +3,12 @@
 namespace App\Form;
 
 use App\Entity\{Address, Customer, ServiceType};
+use App\Repository\AddressRepository;
 use Doctrine\ORM\EntityRepository;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\{DateType, TextareaType};
-use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\Form\{FormBuilderInterface, FormEvent, FormEvents, FormInterface};
 use Symfony\Component\Validator\Constraints as Assert;
 
 final class OrderType extends AbstractType
@@ -20,13 +21,7 @@ final class OrderType extends AbstractType
                 'choice_label' => static fn (Customer $c) => $c->getFirstName().' '.$c->getLastName().' · '.$c->getEmail(),
                 'query_builder' => static fn (EntityRepository $r) => $r->createQueryBuilder('c')->andWhere('c.archived = false')->orderBy('c.lastName'),
                 'constraints' => [new Assert\NotNull()],
-            ])
-            ->add('address', EntityType::class, [
-                'class' => Address::class, 'label' => 'Adresse d’intervention', 'placeholder' => 'Sélectionner une adresse',
-                'choice_label' => static fn (Address $a) => $a->getCustomer()->getLastName().' · '.$a->getStreet().', '.$a->getCity(),
-                'query_builder' => static fn (EntityRepository $r) => $r->createQueryBuilder('a')->join('a.customer', 'c')->addSelect('c')
-                    ->andWhere('a.archived = false AND c.archived = false')->orderBy('c.lastName')->addOrderBy('a.city'),
-                'constraints' => [new Assert\NotNull()],
+                'attr' => ['data-order-addresses-target' => 'customer', 'data-action' => 'change->order-addresses#change'],
             ])
             ->add('description', TextareaType::class, [
                 'label' => 'Description', 'attr' => ['rows' => 4],
@@ -40,5 +35,27 @@ final class OrderType extends AbstractType
             ->add('requestedFor', DateType::class, [
                 'label' => 'Date souhaitée', 'required' => false, 'widget' => 'single_text', 'input' => 'datetime_immutable',
             ]);
+
+        $builder->addEventListener(FormEvents::PRE_SET_DATA, static function (FormEvent $event): void {
+            self::addAddress($event->getForm(), $event->getData()['customer'] ?? null);
+        });
+        $builder->get('customer')->addEventListener(FormEvents::POST_SUBMIT, static function (FormEvent $event): void {
+            $customer = $event->getForm();
+            self::addAddress($customer->getParent(), $customer->isSynchronized() ? $customer->getData() : null);
+        });
+    }
+
+    private static function addAddress(FormInterface $form, ?Customer $customer): void
+    {
+        $form->add('address', EntityType::class, [
+            'class' => Address::class,
+            'label' => 'Adresse d’intervention',
+            'placeholder' => $customer ? 'Sélectionner une adresse' : 'Sélectionner d’abord un client',
+            'choice_label' => static fn (Address $address) => $address->getLabel(),
+            'query_builder' => static fn (AddressRepository $repository) => $repository->activeForCustomer($customer),
+            'invalid_message' => 'Sélectionnez une adresse active du client choisi.',
+            'constraints' => [new Assert\NotNull()],
+            'attr' => ['data-order-addresses-target' => 'address'],
+        ]);
     }
 }

@@ -2,7 +2,7 @@
 
 namespace App\Controller;
 
-use App\Entity\{Address, Customer, Employee, Qualification, ServiceType, User};
+use App\Entity\{Address, Customer, Employee, Qualification, ServiceOrder, ServiceType, User};
 use App\Form\{AddressType, CustomerType, EmployeeType, QualificationType, ServiceTypeType, UserType};
 use App\Repository\InterventionRepository;
 use App\Security\WorkVoter;
@@ -78,6 +78,9 @@ final class CatalogController extends WorkController
     ): Response {
         [$class, $type, $title] = $this->resource($section, $resource);
         $record = $id === null ? new $class() : ($em->find($class, $id) ?? throw $this->createNotFoundException());
+        if ($id !== null && $record instanceof Address && $em->getRepository(ServiceOrder::class)->count(['address' => $record])) {
+            throw $this->createAccessDeniedException('Cette adresse figure dans une commande. Créez une nouvelle adresse pour conserver l’historique.');
+        }
         $parameters = ['section' => $section, 'resource' => $resource];
         $options = match ($class) {
             Address::class => ['choose_customer' => $id === null],
@@ -93,8 +96,8 @@ final class CatalogController extends WorkController
                 $role = $form->get('role')->getData();
                 if (!in_array($role, UserType::ROLES, true) || ($record->getId() === $this->getUser()->getId() && $role !== 'ROLE_ADMIN')) {
                     $form->addError(new FormError('Votre propre compte doit conserver le rôle administrateur.'));
-                } elseif ($record->getEmployee() && $role === 'ROLE_USER') {
-                    $form->addError(new FormError('Ce compte est lié à un employé et doit conserver un rôle donnant accès aux interventions.'));
+                } elseif ($record->getEmployee() && $role !== 'ROLE_EMPLOYEE') {
+                    $form->addError(new FormError('Ce compte est lié à un profil employé et doit conserver le rôle employé.'));
                 } else {
                     $record->setRoles([$role]);
                     $password = $form->get('plainPassword')->getData();
@@ -116,6 +119,16 @@ final class CatalogController extends WorkController
                         if ($record instanceof Address && $id === null) {
                             EntityLock::refresh($em, $record->getCustomer(), LockMode::PESSIMISTIC_READ);
                             WorkflowRules::require(!$record->getCustomer()->isArchived(), 'Le client est archivé.');
+                        }
+                        if ($record instanceof Address && $id !== null) {
+                            $em->lock($record, LockMode::PESSIMISTIC_WRITE);
+                            WorkflowRules::require(!$em->getRepository(ServiceOrder::class)->count(['address' => $record]),
+                                'Cette adresse figure dans une commande. Créez une nouvelle adresse pour conserver l’historique.');
+                        }
+                        if ($record instanceof User && $id !== null) {
+                            $em->lock($record, LockMode::PESSIMISTIC_WRITE);
+                            WorkflowRules::require($record->hasEmployeeRoleOnly() || !$em->getRepository(Employee::class)->findOneBy(['account' => $record]),
+                                'Ce compte est lié à un profil employé et doit conserver le rôle employé.');
                         }
                         if ($id !== null && $record instanceof Employee) {
                             $em->lock($record, LockMode::PESSIMISTIC_WRITE);
@@ -150,13 +163,16 @@ final class CatalogController extends WorkController
     }
 
     #[Route('/{id<\d+>}/etat/{operation<activate|deactivate|archive>}', name: 'state', methods: ['POST'])]
-    public function state(Request $request, string $section, string $resource, int $id, string $operation, EntityManagerInterface $em): Response
+    public function state(
+        Request $request, string $section, string $resource, int $id, string $operation,
+        EntityManagerInterface $em, InterventionRepository $interventions,
+    ): Response
     {
         [$class] = $this->resource($section, $resource);
         $record = $em->find($class, $id) ?? throw $this->createNotFoundException();
 
-        return $this->action($request, 'catalog_'.$resource.'_'.$id.'_'.$operation, function () use ($record, $section, $operation, $em): void {
-            $em->wrapInTransaction(function () use ($record, $section, $operation, $em): void {
+        return $this->action($request, 'catalog_'.$resource.'_'.$id.'_'.$operation, function () use ($record, $section, $operation, $em, $interventions): void {
+            $em->wrapInTransaction(function () use ($record, $section, $operation, $em, $interventions): void {
                 EntityLock::refresh($em, $record, LockMode::PESSIMISTIC_WRITE);
                 if ($record instanceof Customer || $record instanceof Address) {
                     WorkflowRules::require($operation === 'archive', 'Cette fiche peut uniquement être archivée.');
@@ -174,6 +190,12 @@ final class CatalogController extends WorkController
                     WorkflowRules::require($active || $account->getId() !== $this->getUser()->getId(), 'Vous ne pouvez pas désactiver votre propre compte.');
                     WorkflowRules::require($section === 'admin' || $account->hasEmployeeRoleOnly(),
                         'Seul un administrateur peut modifier l’état de ce compte.');
+                    if (!$active) {
+                        // Assignment acquires a read lock on this account before changing the intervention.
+                        $employee = $record instanceof Employee ? $record : $em->getRepository(Employee::class)->findOneBy(['account' => $account]);
+                        WorkflowRules::require(!$employee || !$interventions->count(['employee' => $employee, 'status' => InterventionRepository::ACTIVE_STATUSES]),
+                            'Ce compte ne peut pas être désactivé tant que des interventions actives lui sont affectées.');
+                    }
                     $account->setIsActive($active);
 
                     return;

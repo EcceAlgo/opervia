@@ -28,6 +28,7 @@ final class AssignmentService
             EntityLock::refresh($this->entityManager, $employee->getAccount(), LockMode::PESSIMISTIC_READ);
             EntityLock::refresh($this->entityManager, $employee->getQualification(), LockMode::PESSIMISTIC_READ);
             WorkflowRules::require($employee->getAccount()->isActive(), 'Le compte de cet employé est désactivé.');
+            WorkflowRules::require($employee->getAccount()->hasEmployeeRoleOnly(), 'Le compte doit avoir le rôle employé pour recevoir une intervention.');
 
             if ($intervention->getEmployee()?->getId() === $employee->getId() && $intervention->getStatus() === InterventionStatus::ASSIGNED) {
                 return;

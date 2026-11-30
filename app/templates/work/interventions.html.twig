@@ -5,8 +5,6 @@
     <h1>{{ manager ? 'Interventions' : (history ? 'Mon historique' : 'Mes interventions') }}</h1>
     {% if manager %}
         {{ ui.filters(q, statuses, status) }}
-    {% elseif not hasProfile %}
-        <p>Votre compte n’est pas encore associé à un profil employé.</p>
     {% else %}
         <div class="op-work-actions my-3">
             <a class="op-button op-button--secondary" href="{{ path('employee_dashboard', history ? {} : {historique: 1}) }}">{{ history ? 'Interventions actives' : 'Afficher mon historique' }}</a>

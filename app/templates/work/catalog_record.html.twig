@@ -34,7 +34,14 @@
         </dl>
     </div>
     <div class="op-work-actions">
-        <a class="op-button op-button--primary" href="{{ path('catalog_edit', parameters) }}">Modifier</a>
+        {% if resource == 'adresses' and record.serviceOrders is not empty %}
+            <p class="mb-0">Cette adresse figure dans une commande. Créez une nouvelle adresse pour conserver l’historique.</p>
+        {% else %}
+            <a class="op-button op-button--primary" href="{{ path('catalog_edit', parameters) }}">Modifier</a>
+        {% endif %}
+        {% if resource == 'clients' and not record.archived %}
+            <a class="op-button op-button--secondary" href="{{ path('manager_customer_address_new', {id: record.id}) }}">Ajouter une adresse</a>
+        {% endif %}
         {% if resource in ['clients', 'adresses'] and not record.archived %}
             {{ ui.action(path('catalog_state', parameters|merge({operation: 'archive'})), 'catalog_' ~ resource ~ '_' ~ record.id ~ '_archive', 'Archiver') }}
         {% elseif resource == 'prestations' or (resource == 'utilisateurs' and record.id != app.user.id) %}

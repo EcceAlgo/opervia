@@ -4,3 +4,7 @@ framework:
             policy: sliding_window
             limit: 8
             interval: '10 minutes'
+        address_lookup:
+            policy: sliding_window
+            limit: 30
+            interval: '1 minute'

@@ -78,6 +78,11 @@ class Address
         return $this->street;
     }
 
+    public function getLabel(): string
+    {
+        return $this->street.($this->addressComplement ? ' · '.$this->addressComplement : '').', '.$this->postalCode.' '.$this->city;
+    }
+
     public function setStreet(string $street): static
     {
         $this->street = trim($street);

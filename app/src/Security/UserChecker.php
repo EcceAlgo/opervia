@@ -27,5 +27,9 @@ final class UserChecker implements UserCheckerInterface
                 'Ce compte est désactivé.'
             );
         }
+
+        if ($user->hasEmployeeRoleOnly() && $user->getEmployee() === null) {
+            throw new CustomUserMessageAccountStatusException('Ce compte doit être associé à un profil employé avant de pouvoir se connecter.');
+        }
     }
 }
