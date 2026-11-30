@@ -1,0 +1,12 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+    <div class="op-public-layout">
+        <a class="op-skip-link" href="#main-content">Aller au contenu</a>
+        {% include 'components/navbar.html.twig' %}
+        <main id="main-content" class="op-public-main" tabindex="-1">
+            {% block content %}{% endblock %}
+        </main>
+        {% include 'components/footer.html.twig' %}
+    </div>
+{% endblock %}

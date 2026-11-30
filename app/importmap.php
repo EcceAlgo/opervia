@@ -25,4 +25,21 @@ return [
     '@hotwired/turbo' => [
         'version' => '8.0.23',
     ],
+    '@tabler/core' => [
+        'version' => '1.7.5',
+    ],
+    '@tabler/core/dist/css/tabler.min.css' => [
+        'version' => '1.7.5',
+        'type' => 'css',
+    ],
+    '@fontsource-variable/plus-jakarta-sans' => [
+        'version' => '5.3.0',
+    ],
+    '@fontsource-variable/plus-jakarta-sans/index.min.css' => [
+        'version' => '5.3.0',
+        'type' => 'css',
+    ],
+    'lucide' => [
+        'version' => '1.84.0',
+    ],
 ];

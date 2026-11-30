@@ -1,0 +1,100 @@
+:root,
+[data-bs-theme="light"] {
+    color-scheme: light;
+
+    --op-primary: #087354;
+    --op-primary-hover: #075c44;
+    --op-on-primary: #ffffff;
+    --op-highlight: #e0f6ee;
+
+    --op-background: #f7f9f9;
+    --op-surface: #ffffff;
+    --op-surface-alt: #edf3f3;
+    --op-border: #dbe5e7;
+    --op-control-border: #778899;
+    --op-text: #102031;
+    --op-text-secondary: #46586a;
+
+    --op-danger: #9b2439;
+    --op-danger-surface: #fff1f2;
+
+    --op-glass: rgb(247 249 249 / 94%);
+    --op-hero-glow: rgb(119 223 189 / 33%);
+    --op-cta-glow: rgb(133 239 197 / 20%);
+    --op-shadow-md: 0 10px 25px rgb(17 47 49 / 7%);
+    --op-shadow-lg: 0 24px 60px rgb(12 43 49 / 18%);
+
+    --tblr-primary: var(--op-primary);
+    --tblr-primary-rgb: 8, 115, 84;
+}
+
+[data-bs-theme="dark"] {
+    color-scheme: dark;
+
+    --op-primary: #45e4ad;
+    --op-primary-hover: #75efc4;
+    --op-on-primary: #07271d;
+    --op-highlight: #153830;
+
+    --op-background: #0b1520;
+    --op-surface: #111f2d;
+    --op-surface-alt: #172735;
+    --op-border: #2a3e50;
+    --op-control-border: #62788e;
+    --op-text: #f2f6fc;
+    --op-text-secondary: #b0bfd1;
+
+    --op-danger: #ffb6c0;
+    --op-danger-surface: #3d2130;
+
+    --op-glass: rgb(11 21 32 / 94%);
+    --op-hero-glow: rgb(33 169 122 / 23%);
+    --op-cta-glow: rgb(51 185 138 / 16%);
+    --op-shadow-md: 0 10px 25px rgb(0 0 0 / 20%);
+    --op-shadow-lg: 0 24px 60px rgb(0 0 0 / 36%);
+
+    --tblr-primary: var(--op-primary);
+    --tblr-primary-rgb: 69, 228, 173;
+}
+
+.op-theme-switcher {
+    display: none;
+    align-items: center;
+    gap: .125rem;
+    padding: .1875rem;
+    background: var(--op-surface-alt);
+    border: 1px solid var(--op-border);
+    border-radius: var(--op-radius-md);
+}
+
+[data-op-js] .op-theme-switcher {
+    display: inline-flex;
+}
+
+.op-theme-option {
+    display: inline-grid;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: var(--op-radius-sm);
+    background: transparent;
+    color: var(--op-text-secondary);
+    cursor: pointer;
+    transition: background-color var(--op-transition), color var(--op-transition);
+}
+
+.op-theme-option:hover {
+    color: var(--op-primary);
+}
+
+.op-theme-option[aria-pressed="true"] {
+    color: var(--op-on-primary);
+    background: var(--op-primary);
+}
+
+.op-theme-option svg {
+    width: 1.125rem;
+    height: 1.125rem;
+}

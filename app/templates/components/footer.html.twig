@@ -1,0 +1,13 @@
+<footer class="op-footer">
+    <div class="op-container op-footer-inner">
+        <div class="op-footer-brand">
+            {% include 'components/brand.html.twig' %}
+            <p>Gestion des prestations de nettoyage</p>
+        </div>
+
+        <nav class="op-footer-links" aria-label="Navigation de pied de page">
+            {% include 'components/public_links.html.twig' %}
+        </nav>
+        <p>© {{ 'now'|date('Y', 'Europe/Paris') }} Opervia</p>
+    </div>
+</footer>

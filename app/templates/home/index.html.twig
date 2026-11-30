@@ -1,8 +1,114 @@
-{% extends 'base.html.twig' %}
+{% extends 'layouts/public.html.twig' %}
 
-{% block title %}Opervia - Accueil{% endblock %}
+{% block metadata %}
+    <meta name="description" content="Opervia organise la planification, l’affectation et le suivi des prestations de nettoyage.">
+{% endblock %}
 
-{% block body %}
-    <h1>Bienvenue sur Opervia</h1>
-    <p>Application de gestion des prestations de nettoyage.</p>
+{% block content %}
+    <section class="op-hero" aria-labelledby="op-hero-title">
+        <div class="op-container op-hero-grid">
+            <div class="op-hero-copy">
+                <p class="op-eyebrow">Gestion des prestations de nettoyage</p>
+                <h1 id="op-hero-title">Pilotez vos prestations de nettoyage, <span>simplement.</span></h1>
+                <p class="op-hero-description">
+                    Organisez vos interventions, coordonnez vos équipes et suivez chaque prestation au même endroit.
+                </p>
+                <div class="op-button-group">
+                    {% if not app.user %}
+                        <a class="op-button op-button--primary" href="{{ path('app_login') }}">
+                            Accéder à mon espace
+                            <i data-lucide="arrow-right" aria-hidden="true"></i>
+                        </a>
+                    {% endif %}
+                    <a class="op-button op-button--secondary" href="#fonctionnalites">Découvrir Opervia</a>
+                </div>
+            </div>
+
+            {% include 'components/dashboard_preview.html.twig' %}
+        </div>
+    </section>
+
+    <section id="fonctionnalites" class="op-container op-section" aria-labelledby="op-features-title" tabindex="-1">
+        <div class="op-section-heading">
+            <p class="op-eyebrow">Fonctionnalités</p>
+            <h2 id="op-features-title">Un espace pour organiser vos opérations</h2>
+        </div>
+
+        <div class="op-features">
+            <article class="op-feature op-feature--wide">
+                <div class="op-feature-copy">
+                    <span class="op-icon-tile"><i data-lucide="calendar-days" aria-hidden="true"></i></span>
+                    <h3>Planification des interventions</h3>
+                    <p>Regroupez les interventions par commande et préparez le travail à effectuer sur chaque site.</p>
+                </div>
+                <div class="op-feature-plan" aria-hidden="true">
+                    <div><span></span><span></span><span></span><span></span><span></span></div>
+                    <div><span></span><span></span><span></span><span></span><span></span></div>
+                    <div><span></span><span></span><span></span><span></span><span></span></div>
+                </div>
+            </article>
+
+            <article class="op-feature">
+                <span class="op-icon-tile"><i data-lucide="users-round" aria-hidden="true"></i></span>
+                <h3>Affectation des équipes</h3>
+                <p>Identifiez qui intervient sur chaque mission et tenez compte de la capacité de traitement.</p>
+            </article>
+
+            <article class="op-feature">
+                <span class="op-icon-tile"><i data-lucide="map-pin" aria-hidden="true"></i></span>
+                <h3>Clients et sites</h3>
+                <p>Retrouvez les coordonnées des clients et les adresses associées à leurs commandes.</p>
+            </article>
+
+            <article class="op-feature op-feature--tinted op-feature--wide">
+                <div class="op-feature-copy">
+                    <span class="op-icon-tile"><i data-lucide="clipboard-check" aria-hidden="true"></i></span>
+                    <h3>Suivi des prestations</h3>
+                    <p>Consultez l’avancement des interventions, de leur affectation à leur clôture.</p>
+                </div>
+                <div class="op-feature-statuses" aria-hidden="true">
+                    <span>Planifiée</span>
+                    <span>En cours</span>
+                    <span><i data-lucide="check" aria-hidden="true"></i> Terminée</span>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <section id="fonctionnement" class="op-process" aria-labelledby="op-process-title" tabindex="-1">
+        <div class="op-container op-section">
+            <div class="op-section-heading">
+                <p class="op-eyebrow">Fonctionnement</p>
+                <h2 id="op-process-title">De la demande à l’intervention terminée</h2>
+            </div>
+            <ol class="op-steps" role="list">
+                <li>
+                    <span class="op-step-number" aria-hidden="true">1</span>
+                    <div><h3>Enregistrez la demande</h3><p>Associez la commande à un client et à son adresse d’intervention.</p></div>
+                </li>
+                <li>
+                    <span class="op-step-number" aria-hidden="true">2</span>
+                    <div><h3>Planifiez le travail</h3><p>Définissez les prestations à réaliser et affectez-les à votre équipe.</p></div>
+                </li>
+                <li>
+                    <span class="op-step-number" aria-hidden="true">3</span>
+                    <div><h3>Suivez l’exécution</h3><p>Vérifiez la progression et retrouvez les interventions terminées.</p></div>
+                </li>
+            </ol>
+        </div>
+    </section>
+
+    {% if not app.user %}
+        <div class="op-container op-cta-container">
+            <section class="op-cta" aria-labelledby="op-cta-title">
+                <div>
+                    <h2 id="op-cta-title">Retrouvez votre espace Opervia</h2>
+                    <p>Connectez-vous avec le compte de votre organisation.</p>
+                </div>
+                <a class="op-button op-button--primary" href="{{ path('app_login') }}">
+                    Se connecter <i data-lucide="arrow-right" aria-hidden="true"></i>
+                </a>
+            </section>
+        </div>
+    {% endif %}
 {% endblock %}
