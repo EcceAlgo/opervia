@@ -1,0 +1,33 @@
+{% extends 'layouts/work.html.twig' %}
+{% import 'work/_ui.html.twig' as ui %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+    <div class="op-work-heading">
+        <h1>{{ title }}</h1>
+        <a class="op-button op-button--primary" href="{{ path('catalog_new', {section: section, resource: resource}) }}">Créer une fiche</a>
+    </div>
+    {{ ui.filters(q, [], '', filterState, state) }}
+    <div class="op-work-panel table-responsive">
+        {% if items %}
+            <table class="table table-vcenter">
+                <thead><tr><th scope="col">Fiche</th>{% if filterState %}<th scope="col">État</th>{% endif %}{% if resource == 'employes' %}<th scope="col">Capacité utilisée</th><th scope="col">Restante</th>{% endif %}</tr></thead>
+                <tbody>
+                    {% for record in items %}
+                        <tr>
+                            <td><a href="{{ path('catalog_show', {section: section, resource: resource, id: record.id}) }}">{% include 'work/_catalog_name.html.twig' %}</a></td>
+                            {% if filterState %}<td>{% include 'work/_catalog_state.html.twig' %}</td>{% endif %}
+                            {% if resource == 'employes' %}
+                                {% set used = counts[record.id] ?? 0 %}
+                                {% set maximum = record.qualification.maxActiveInterventions %}
+                                <td>{{ used }}/{{ maximum }}</td><td>{{ record.account.active ? max(0, maximum - used) : 0 }}</td>
+                            {% endif %}
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p class="mb-0">Aucune fiche ne correspond à la recherche.</p>
+        {% endif %}
+    </div>
+    {{ ui.pagination(page, pages) }}
+{% endblock %}

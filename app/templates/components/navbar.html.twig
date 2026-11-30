@@ -31,6 +31,7 @@
                 {% include 'components/theme_switcher.html.twig' %}
 
                 {% if app.user %}
+                    <a href="{{ path('app_dashboard') }}" class="op-button op-button--primary">Mon espace</a>
                     <form action="{{ path('app_logout') }}" method="post" data-turbo="false">
                         <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('logout') }}">
                         <button class="op-button op-button--secondary" type="submit">
@@ -39,7 +40,8 @@
                         </button>
                     </form>
                 {% else %}
-                    <a href="{{ path('app_login') }}" class="op-button op-button--primary">
+                    <a href="{{ path('app_service_request') }}" class="op-button op-button--primary">Demander une prestation</a>
+                    <a href="{{ path('app_login') }}" class="op-button op-button--secondary">
                         <i data-lucide="log-in" aria-hidden="true"></i>
                         Connexion
                     </a>

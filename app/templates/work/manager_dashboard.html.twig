@@ -1,0 +1,14 @@
+{% extends 'layouts/work.html.twig' %}
+{% block title %}Tableau de bord manager{% endblock %}
+{% block content %}
+    <h1>Tableau de bord manager</h1>
+    <div class="op-work-metrics my-4">
+        {% for label, total in metrics %}
+            <div class="op-work-panel"><span>{{ label }}</span><strong>{{ total }}</strong></div>
+        {% endfor %}
+    </div>
+    <div class="op-work-panel">
+        <div class="op-work-heading"><h2>Nouvelles commandes</h2><a href="{{ path('manager_orders', {status: 'pending'}) }}">Voir les commandes en attente</a></div>
+        {% include 'work/_order_table.html.twig' with {items: recent} only %}
+    </div>
+{% endblock %}

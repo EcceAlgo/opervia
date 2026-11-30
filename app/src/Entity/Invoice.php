@@ -32,6 +32,22 @@ class Invoice
     #[Assert\Regex(pattern: '/^\d{1,10}(\.\d{1,2})?$/D')]
     private ?string $totalAmount = null;
 
+    /** @var array{customer: string, address: string, lines: list<array{reference: string, description: string, price: string}>}|null */
+    #[ORM\Column(nullable: true)]
+    private ?array $details = null;
+
+    public function getDetails(): ?array
+    {
+        return $this->details;
+    }
+
+    public function setDetails(array $details): static
+    {
+        $this->details = $details;
+
+        return $this;
+    }
+
     #[ORM\Column]
     private ?\DateTimeImmutable $createdAt = null;
 

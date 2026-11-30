@@ -9,26 +9,19 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 class LoginControllerTest extends WebTestCase
 {
     private KernelBrowser $client;
+    private string $email;
 
     protected function setUp(): void
     {
         $this->client = static::createClient([], ['HTTP_SEC_FETCH_SITE' => 'same-origin']);
         $container = static::getContainer();
         $em = $container->get('doctrine.orm.entity_manager');
-        $userRepository = $em->getRepository(User::class);
-
-        // Remove any existing users from the test database
-        foreach ($userRepository->findAll() as $user) {
-            $em->remove($user);
-        }
-
-        $em->flush();
-
         // Create a User fixture
         /** @var UserPasswordHasherInterface $passwordHasher */
         $passwordHasher = $container->get('security.user_password_hasher');
 
-        $user = (new User())->setEmail('email@example.com');
+        $this->email = 'login-'.bin2hex(random_bytes(6)).'@example.com';
+        $user = (new User())->setEmail($this->email);
         $user->setPassword($passwordHasher->hashPassword($user, 'password'));
 
         $em->persist($user);
@@ -42,7 +35,7 @@ class LoginControllerTest extends WebTestCase
 
         // Denied - The CSRF token must be valid even with correct credentials.
         $this->client->submitForm('Se connecter', [
-            '_username' => 'email@example.com',
+            '_username' => $this->email,
             '_password' => 'password',
             '_csrf_token' => 'invalid',
         ]);
@@ -53,7 +46,7 @@ class LoginControllerTest extends WebTestCase
 
         // Denied - Can't login with invalid email address.
         $this->client->submitForm('Se connecter', [
-            '_username' => 'doesNotExist@example.com',
+            '_username' => 'missing-'.$this->email,
             '_password' => 'password',
         ]);
 
@@ -68,7 +61,7 @@ class LoginControllerTest extends WebTestCase
         self::assertResponseIsSuccessful();
 
         $this->client->submitForm('Se connecter', [
-            '_username' => 'email@example.com',
+            '_username' => $this->email,
             '_password' => 'bad-password',
         ]);
 
@@ -80,10 +73,12 @@ class LoginControllerTest extends WebTestCase
 
         // Success - Login with valid credentials is allowed.
         $this->client->submitForm('Se connecter', [
-            '_username' => 'email@example.com',
+            '_username' => $this->email,
             '_password' => 'password',
         ]);
 
+        self::assertResponseRedirects('/dashboard');
+        $this->client->followRedirect();
         self::assertResponseRedirects('/');
         $this->client->followRedirect();
 

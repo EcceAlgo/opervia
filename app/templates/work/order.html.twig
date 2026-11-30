@@ -1,0 +1,49 @@
+{% extends 'layouts/work.html.twig' %}
+{% import 'work/_ui.html.twig' as ui %}
+{% block title %}Commande {{ order.reference }}{% endblock %}
+{% block content %}
+    <a href="{{ path('manager_orders') }}">Retour aux commandes</a>
+    <div class="op-work-heading mt-3"><h1>{{ order.reference }}</h1>{{ ui.badge(order.status.value) }}</div>
+    <div class="op-work-detail my-4">
+        <section class="op-work-panel">
+            <h2>Demande</h2>
+            <p class="op-work-description">{{ order.description }}</p>
+            <dl>
+                <dt>Prestations souhaitées</dt><dd>{% for type in order.requestedServiceTypes %}{{ type.name }}{{ not loop.last ? ', ' }}{% else %}Non renseignées{% endfor %}</dd>
+                <dt>Date souhaitée</dt><dd>{{ order.requestedFor ? order.requestedFor|date('d/m/Y', false) : 'Non renseignée' }}</dd>
+            </dl>
+        </section>
+        <section class="op-work-panel">
+            <h2>Client et adresse</h2>
+            <dl>
+                <dt>Client</dt><dd><a href="{{ path('catalog_show', {section: 'manager', resource: 'clients', id: order.customer.id}) }}">{{ order.customer.firstName }} {{ order.customer.lastName }}</a>{% if order.customer.companyName %} · {{ order.customer.companyName }}{% endif %}</dd>
+                <dt>Contact</dt><dd>{{ order.customer.email }}{% if order.customer.phone %} · {{ order.customer.phone }}{% endif %}</dd>
+                <dt>Adresse</dt><dd>{% include 'work/_address.html.twig' with {address: order.address} only %}</dd>
+            </dl>
+        </section>
+    </div>
+    <div class="op-work-actions mb-4">
+        {% if order.status.value == 'pending' %}
+            <a class="op-button op-button--secondary" href="{{ path('manager_order_edit', {id: order.id}) }}">Modifier la demande</a>
+            {{ ui.action(path('manager_order_transition', {id: order.id, transition: 'validate'}), 'order_validate_' ~ order.id, 'Valider la commande', true) }}
+        {% endif %}
+        {% if open or order.status.value == 'pending' %}
+            {{ ui.action(path('manager_order_transition', {id: order.id, transition: 'cancel'}), 'order_cancel_' ~ order.id, 'Annuler la commande') }}
+        {% endif %}
+        {% if open %}
+            {{ ui.action(path('manager_order_transition', {id: order.id, transition: 'complete'}), 'order_complete_' ~ order.id, 'Clôturer la commande') }}
+        {% endif %}
+        {% if order.invoice %}
+            <a class="op-button op-button--primary" href="{{ path('manager_invoice', {id: order.invoice.id}) }}">Consulter la facture</a>
+        {% elseif order.status.value == 'completed' %}
+            {{ ui.action(path('manager_invoice_issue', {id: order.id}), 'invoice_issue_' ~ order.id, 'Générer la facture', true) }}
+        {% endif %}
+    </div>
+    <section class="op-work-panel">
+        <div class="op-work-heading">
+            <h2>Interventions</h2>
+            {% if open %}<a class="op-button op-button--primary" href="{{ path('manager_intervention_new', {orderId: order.id}) }}">Ajouter une intervention</a>{% endif %}
+        </div>
+        {% include 'work/_intervention_table.html.twig' with {items: order.interventions, manager: true} only %}
+    </section>
+{% endblock %}

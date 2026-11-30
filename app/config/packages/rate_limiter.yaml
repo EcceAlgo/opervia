@@ -1,0 +1,6 @@
+framework:
+    rate_limiter:
+        service_request:
+            policy: sliding_window
+            limit: 8
+            interval: '10 minutes'

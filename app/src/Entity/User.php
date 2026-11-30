@@ -101,6 +101,13 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
+    public function hasEmployeeRoleOnly(): bool
+    {
+        $roles = $this->getRoles();
+
+        return in_array('ROLE_EMPLOYEE', $roles, true) && array_diff($roles, ['ROLE_EMPLOYEE', 'ROLE_USER']) === [];
+    }
+
     /**
      * @see PasswordAuthenticatedUserInterface
      */
