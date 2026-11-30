@@ -53,5 +53,6 @@
 
 /.env
 !/.env.example
+/.env.prod
 
 /compose.override.yaml
