@@ -13,7 +13,7 @@ use Symfony\Component\Security\Http\Attribute\{CurrentUser, IsGranted};
 
 #[Route('/employee', name: 'employee_')]
 #[IsGranted('ROLE_EMPLOYEE')]
-#[IsGranted(WorkVoter::ACCESS)]
+#[IsGranted(WorkVoter::EMPLOYEE_ACCESS)]
 final class EmployeeController extends WorkController
 {
     #[Route('', name: 'dashboard', methods: ['GET'])]
@@ -22,14 +22,14 @@ final class EmployeeController extends WorkController
         $employee = $user->getEmployee();
         $history = $request->query->getBoolean('historique');
         $query = $interventions->createQueryBuilder('i')->join('i.serviceType', 't')->addSelect('t')
-            ->andWhere('i.employee = :employee')->setParameter('employee', $employee?->getId() ?? 0)
+            ->andWhere('i.employee = :employee')->setParameter('employee', $employee)
             ->andWhere('i.status IN (:statuses)')->setParameter('statuses', $history
                 ? [InterventionStatus::COMPLETED, InterventionStatus::CANCELLED]
                 : InterventionRepository::ACTIVE_STATUSES)
             ->orderBy('i.scheduledAt', 'ASC')->addOrderBy('i.id', 'DESC');
 
         return $this->render('work/interventions.html.twig', $lists->page($query, $request) + [
-            'manager' => false, 'history' => $history, 'hasProfile' => $employee !== null,
+            'manager' => false, 'history' => $history,
         ]);
     }
 

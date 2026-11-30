@@ -24,7 +24,7 @@
                         <a href="{{ path('catalog_index', {section: 'manager', resource: key}) }}">{{ label }}</a>
                     {% endfor %}
                 {% endif %}
-                {% if is_granted('ROLE_EMPLOYEE') and app.user.employee %}
+                {% if is_granted('EMPLOYEE_ACCESS') %}
                     <a href="{{ path('employee_dashboard') }}">Mes interventions</a>
                     <a href="{{ path('employee_dashboard', {historique: 1}) }}">Mon historique</a>
                 {% endif %}

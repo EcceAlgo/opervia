@@ -1,0 +1,25 @@
+{% extends 'work/form.html.twig' %}
+
+{% set form_attributes = {
+    'data-controller': 'order-addresses',
+    'data-action': 'focus@window->order-addresses#refreshAfterCreate',
+    'data-order-addresses-list-url-value': path('manager_customer_addresses', {id: 0}),
+    'data-order-addresses-new-url-value': path('manager_customer_address_new', {id: 0})
+} %}
+
+{% block fields %}
+    {{ form_row(form.customer) }}
+    {{ form_row(form.address) }}
+    <p class="text-secondary" role="status" data-order-addresses-target="status"></p>
+    {% set customerId = form.customer.vars.value %}
+    <div class="op-work-actions mb-3">
+        <a class="op-button op-button--secondary" target="_blank" rel="noopener"
+           data-order-addresses-target="create" data-action="click->order-addresses#creating"
+           {% if customerId %}href="{{ path('manager_customer_address_new', {id: customerId}) }}"{% else %}hidden{% endif %}>
+            Ajouter une adresse <span class="visually-hidden">(nouvel onglet)</span>
+        </a>
+    </div>
+    {{ form_row(form.description) }}
+    {{ form_row(form.serviceTypes) }}
+    {{ form_row(form.requestedFor) }}
+{% endblock %}

@@ -39,6 +39,9 @@ class ServiceOrder
     #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $requestedFor = null;
 
+    #[ORM\Column(options: ['default' => false])]
+    private bool $manual = false;
+
     /** @var Collection<int, ServiceType> */
     #[ORM\ManyToMany(targetEntity: ServiceType::class)]
     #[ORM\JoinTable(name: 'service_order_requested_type')]
@@ -78,6 +81,18 @@ class ServiceOrder
     public function getRequestedFor(): ?\DateTimeImmutable
     {
         return $this->requestedFor;
+    }
+
+    public function isManual(): bool
+    {
+        return $this->manual;
+    }
+
+    public function markAsManual(): static
+    {
+        $this->manual = true;
+
+        return $this;
     }
 
     public function setRequestedFor(?\DateTimeImmutable $requestedFor): static

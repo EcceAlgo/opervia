@@ -13,6 +13,11 @@
     margin-bottom: .75rem;
 }
 
+.op-request [data-address-autocomplete-target="results"][hidden],
+.op-work-actions [data-order-addresses-target="create"][hidden] {
+    display: none;
+}
+
 .op-work-header, .op-work-header > div, .op-work-heading, .op-work-actions {
     display: flex;
     flex-wrap: wrap;

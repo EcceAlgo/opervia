@@ -16,6 +16,16 @@ class EmployeeRepository extends ServiceEntityRepository
         parent::__construct($registry, Employee::class);
     }
 
+    /** @return list<Employee> */
+    public function findAssignable(): array
+    {
+        $employees = $this->createQueryBuilder('e')->join('e.account', 'u')->join('e.qualification', 'q')
+            ->addSelect('u', 'q')->andWhere('u.isActive = true')->orderBy('e.lastName')->addOrderBy('e.firstName')
+            ->getQuery()->getResult();
+
+        return array_values(array_filter($employees, static fn (Employee $employee) => $employee->getAccount()->hasEmployeeRoleOnly()));
+    }
+
 //    /**
 //     * @return Employee[] Returns an array of Employee objects
 //     */

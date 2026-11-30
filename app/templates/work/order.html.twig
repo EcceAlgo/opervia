@@ -24,7 +24,9 @@
     </div>
     <div class="op-work-actions mb-4">
         {% if order.status.value == 'pending' %}
-            <a class="op-button op-button--secondary" href="{{ path('manager_order_edit', {id: order.id}) }}">Modifier la demande</a>
+            {% if order.manual %}
+                <a class="op-button op-button--secondary" href="{{ path('manager_order_edit', {id: order.id}) }}">Modifier la demande</a>
+            {% endif %}
             {{ ui.action(path('manager_order_transition', {id: order.id, transition: 'validate'}), 'order_validate_' ~ order.id, 'Valider la commande', true) }}
         {% endif %}
         {% if open or order.status.value == 'pending' %}
@@ -42,8 +44,14 @@
     <section class="op-work-panel">
         <div class="op-work-heading">
             <h2>Interventions</h2>
-            {% if open %}<a class="op-button op-button--primary" href="{{ path('manager_intervention_new', {orderId: order.id}) }}">Ajouter une intervention</a>{% endif %}
+            {% if can_add_intervention %}<a class="op-button op-button--primary" href="{{ path('manager_intervention_new', {orderId: order.id}) }}">Ajouter une intervention</a>{% endif %}
         </div>
+        {% if open and not can_add_intervention %}
+            <p class="text-secondary">Aucune prestation demandée n’est enregistrée pour cette commande.</p>
+        {% endif %}
+        {% if open and missing_types %}
+            <p class="text-secondary">Prestations demandées restant à réaliser&nbsp;: {{ missing_types|map(type => type.name)|join(', ') }}.</p>
+        {% endif %}
         {% include 'work/_intervention_table.html.twig' with {items: order.interventions, manager: true} only %}
     </section>
 {% endblock %}

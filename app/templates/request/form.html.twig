@@ -19,7 +19,30 @@
                 {{ form_errors(form) }}
                 <div class="op-request-grid">
                     <fieldset><legend>Vos coordonnées</legend>{{ form_errors(form.customer) }}{{ form_widget(form.customer) }}</fieldset>
-                    <fieldset><legend>Adresse d’intervention</legend>{{ form_errors(form.address) }}{{ form_widget(form.address) }}</fieldset>
+                    <fieldset data-controller="address-autocomplete" data-address-autocomplete-url-value="{{ path('app_address_suggestions') }}"
+                              data-action="keydown.esc->address-autocomplete#escape">
+                        <legend>Adresse d’intervention</legend>
+                        {{ form_errors(form.address) }}
+                        {{ form_row(form.address.street, {attr: {
+                            'data-address-autocomplete-target': 'street',
+                            'data-action': 'input->address-autocomplete#search'
+                        }}) }}
+                        <ul class="list-group mb-3" data-address-autocomplete-target="results" aria-label="Suggestions d’adresse" hidden></ul>
+                        <p class="text-secondary" data-address-autocomplete-target="status" role="status"></p>
+                        {{ form_row(form.address.addressComplement) }}
+                        {{ form_row(form.address.postalCode, {attr: {
+                            'data-address-autocomplete-target': 'postalCode',
+                            'data-action': 'input->address-autocomplete#search'
+                        }}) }}
+                        {{ form_row(form.address.city, {attr: {
+                            'data-address-autocomplete-target': 'city',
+                            'data-action': 'input->address-autocomplete#search'
+                        }}) }}
+                        {{ form_row(form.address.country, {attr: {
+                            'data-address-autocomplete-target': 'country',
+                            'data-action': 'change->address-autocomplete#search'
+                        }}) }}
+                    </fieldset>
                 </div>
                 <fieldset>
                     <legend>Votre demande</legend>
