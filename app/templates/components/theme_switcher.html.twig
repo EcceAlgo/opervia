@@ -1,0 +1,39 @@
+<div class="op-theme-switcher"
+     data-controller="theme"
+     role="group"
+     aria-label="Thème d'affichage">
+
+    <button type="button"
+            class="op-theme-option"
+            data-theme="light"
+            data-theme-target="option"
+            data-action="click->theme#light"
+            aria-label="Mode jour"
+            aria-pressed="false"
+            title="Mode jour">
+        <i data-lucide="sun" aria-hidden="true"></i>
+    </button>
+
+    <button type="button"
+            class="op-theme-option"
+            data-theme="dark"
+            data-theme-target="option"
+            data-action="click->theme#dark"
+            aria-label="Mode nuit"
+            aria-pressed="false"
+            title="Mode nuit">
+        <i data-lucide="moon" aria-hidden="true"></i>
+    </button>
+
+    <button type="button"
+            class="op-theme-option"
+            data-theme="system"
+            data-theme-target="option"
+            data-action="click->theme#system"
+            aria-label="Mode système"
+            aria-pressed="false"
+            title="Mode système">
+        <i data-lucide="monitor" aria-hidden="true"></i>
+    </button>
+
+</div>

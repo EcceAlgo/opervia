@@ -1,0 +1,50 @@
+<header class="op-navbar">
+    <nav class="op-container op-navbar-inner"
+        aria-label="Navigation principale"
+        data-controller="navigation"
+        data-action="keydown.esc->navigation#escape pointerdown@window->navigation#dismiss turbo:before-cache@document->navigation#close">
+
+        {% include 'components/brand.html.twig' %}
+
+        <button type="button"
+                class="op-menu-toggle"
+                data-action="navigation#toggle"
+                data-navigation-target="toggle"
+                aria-label="Ouvrir le menu"
+                aria-controls="op-navigation"
+                aria-expanded="false">
+            <span class="op-menu-icon"><i data-lucide="menu" aria-hidden="true"></i></span>
+            <span class="op-close-icon"><i data-lucide="x" aria-hidden="true"></i></span>
+        </button>
+
+        <div id="op-navigation"
+             class="op-navbar-content"
+             data-navigation-target="menu"
+             data-action="click->navigation#followLink">
+
+            <div class="op-navbar-links">
+                {% include 'components/public_links.html.twig' with {show_current: true} %}
+            </div>
+
+            <div class="op-navbar-actions">
+
+                {% include 'components/theme_switcher.html.twig' %}
+
+                {% if app.user %}
+                    <form action="{{ path('app_logout') }}" method="post" data-turbo="false">
+                        <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('logout') }}">
+                        <button class="op-button op-button--secondary" type="submit">
+                            <i data-lucide="log-out" aria-hidden="true"></i>
+                            Déconnexion
+                        </button>
+                    </form>
+                {% else %}
+                    <a href="{{ path('app_login') }}" class="op-button op-button--primary">
+                        <i data-lucide="log-in" aria-hidden="true"></i>
+                        Connexion
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+</header>

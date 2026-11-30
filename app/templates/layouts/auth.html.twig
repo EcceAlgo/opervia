@@ -1,0 +1,27 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+    <div class="op-auth">
+        <a class="op-skip-link" href="#main-content">Aller au contenu</a>
+
+        <aside class="op-auth-showcase" aria-label="Présentation d’Opervia">
+            <div class="op-auth-showcase-inner">
+                {% include 'components/brand.html.twig' %}
+                <div class="op-auth-showcase-copy">
+                    <p class="op-eyebrow">Gestion des prestations de nettoyage</p>
+                    <p class="op-auth-strapline">Vos équipes et vos interventions, <em>au même endroit.</em></p>
+                </div>
+            </div>
+        </aside>
+
+        <div class="op-auth-main">
+            <header class="op-auth-header">
+                <div class="op-auth-mobile-brand">{% include 'components/brand.html.twig' %}</div>
+                {% include 'components/theme_switcher.html.twig' %}
+            </header>
+            <main class="op-auth-content" id="main-content" tabindex="-1">
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+{% endblock %}

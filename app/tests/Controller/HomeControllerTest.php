@@ -14,7 +14,8 @@ final class HomeControllerTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains(
             'h1',
-            'Bienvenue sur Opervia'
+            'Pilotez vos prestations de nettoyage, simplement.'
         );
+        self::assertSelectorTextContains('#apercu figcaption', 'Aperçu illustratif');
     }
 }
