@@ -1,0 +1,9 @@
+{%- if resource == 'utilisateurs' -%}
+    {{ record.email }}
+{%- elseif resource == 'adresses' -%}
+    {{ record.street }}, {{ record.city }}
+{%- elseif resource in ['prestations', 'qualifications'] -%}
+    {{ record.name }}
+{%- else -%}
+    {{ record.firstName }} {{ record.lastName }}
+{%- endif -%}

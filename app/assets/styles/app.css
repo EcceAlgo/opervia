@@ -1,0 +1,174 @@
+:root {
+    --op-secondary: #0d1b29;
+    --op-font: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+
+    --op-radius-sm: 8px;
+    --op-radius-md: 12px;
+    --op-radius-lg: 20px;
+    --op-radius-xl: 30px;
+    --op-transition: 180ms ease;
+
+    --tblr-font-sans-serif: var(--op-font);
+}
+
+html {
+    background: var(--op-background);
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+}
+
+body {
+    margin: 0;
+    color: var(--op-text);
+    background: var(--op-background);
+    font-family: var(--op-font);
+    -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+    outline: 3px solid var(--op-primary);
+    outline-offset: 4px;
+}
+
+::selection {
+    background: var(--op-primary);
+    color: var(--op-on-primary);
+}
+
+.op-container {
+    width: 100%;
+    max-width: 82rem;
+    margin-inline: auto;
+    padding-inline: clamp(1rem, 4vw, 3rem);
+}
+
+.op-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    width: fit-content;
+    color: var(--op-text);
+    font-size: clamp(1.35rem, 3vw, 1.65rem);
+    font-weight: 800;
+    letter-spacing: -.07em;
+    line-height: 1.15;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.op-brand:hover {
+    color: var(--op-text);
+    text-decoration: none;
+}
+
+.op-brand svg {
+    width: 1.15em;
+    height: 1.15em;
+}
+
+.op-brand svg, .op-brand-dot {
+    color: var(--op-primary);
+}
+
+.op-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .55rem;
+    min-height: 2.75rem;
+    padding: .65rem 1.05rem;
+    border: 1px solid transparent;
+    border-radius: var(--op-radius-md);
+    font: inherit;
+    font-weight: 750;
+    line-height: 1.3;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--op-transition), border-color var(--op-transition);
+}
+
+.op-button:hover {
+    text-decoration: none;
+}
+
+.op-button svg {
+    width: 1.125rem;
+    height: 1.125rem;
+    flex: none;
+}
+
+.op-button--primary {
+    color: var(--op-on-primary);
+    background: var(--op-primary);
+}
+
+.op-button--primary:hover {
+    color: var(--op-on-primary);
+    background: var(--op-primary-hover);
+}
+
+.op-button--secondary {
+    color: var(--op-text);
+    background: var(--op-surface);
+    border-color: var(--op-control-border);
+}
+
+.op-button--secondary:hover {
+    color: var(--op-primary);
+    background-color: var(--op-highlight);
+    border-color: var(--op-primary);
+}
+
+.op-eyebrow {
+    margin: 0;
+    color: var(--op-primary);
+    font-size: .72rem;
+    font-weight: 800;
+    letter-spacing: .11em;
+    line-height: 1.5;
+    text-transform: uppercase;
+}
+
+.op-icon-tile {
+    display: inline-grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: var(--op-radius-md);
+    background-color: var(--op-highlight);
+    color: var(--op-primary);
+}
+
+.op-icon-tile svg {
+    width: 1.35rem;
+    height: 1.35rem;
+}
+
+.op-skip-link {
+    position: fixed;
+    z-index: 1040;
+    top: .75rem;
+    left: .75rem;
+    padding: .75rem 1rem;
+    border-radius: var(--op-radius-sm);
+    background: var(--op-primary);
+    color: var(--op-on-primary);
+    transform: translateY(calc(-100% - 1.25rem));
+}
+
+.op-skip-link:focus {
+    color: var(--op-on-primary);
+    transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+    }
+}

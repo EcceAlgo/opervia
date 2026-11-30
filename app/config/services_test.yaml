@@ -1,0 +1,12 @@
+services:
+    App\Service\FrenchAddressLookup:
+        arguments:
+            $http: '@test.french_address_http_client'
+            $cache: '@test.french_address_cache'
+
+    test.french_address_http_client:
+        class: Symfony\Component\HttpClient\MockHttpClient
+        factory: ['App\Tests\Support\FrenchAddressHttpClient', 'create']
+
+    test.french_address_cache:
+        class: Symfony\Component\Cache\Adapter\ArrayAdapter

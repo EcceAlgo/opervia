@@ -1,0 +1,63 @@
+name: opervia-prod
+
+x-opervia: &opervia
+  image: "${OPERVIA_IMAGE:-ghcr.io/eccealgo/opervia:latest}"
+  environment:
+    APP_ENV: prod
+    APP_DEBUG: "0"
+    APP_SECRET: "${APP_SECRET:?Renseignez APP_SECRET dans le fichier de production}"
+    DEFAULT_URI: "${DEFAULT_URI:-http://localhost:8081}"
+    POSTGRES_HOST: database
+    POSTGRES_DB: "${POSTGRES_DB:-opervia}"
+    POSTGRES_USER: "${POSTGRES_USER:-opervia}"
+    POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?Renseignez POSTGRES_PASSWORD dans le fichier de production}"
+
+services:
+  database:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: "${POSTGRES_DB:-opervia}"
+      POSTGRES_USER: "${POSTGRES_USER:-opervia}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?Renseignez POSTGRES_PASSWORD dans le fichier de production}"
+    volumes:
+      - database_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 4s
+      retries: 12
+      start_period: 10s
+
+  migrate:
+    <<: *opervia
+    user: www-data
+    command: [php, bin/console, 'doctrine:migrations:migrate', --no-interaction, --allow-no-migration]
+    restart: "no"
+    depends_on:
+      database:
+        condition: service_healthy
+
+  app:
+    <<: *opervia
+    restart: unless-stopped
+    ports:
+      - "${HTTP_BIND:-127.0.0.1}:${HTTP_PORT:-8081}:80"
+    depends_on:
+      database:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD
+        - php
+        - -r
+        - 'exit(@file_get_contents("http://127.0.0.1/demande-de-prestation", false, stream_context_create(["http" => ["timeout" => 3]])) === false ? 1 : 0);'
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+volumes:
+  database_data:

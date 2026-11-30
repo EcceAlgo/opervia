@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr" data-bs-theme="light">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="color-scheme" content="light dark">
+        <style>html { background: Canvas; }</style>
+
+        <script>
+            (() => {
+                const root = document.documentElement;
+                root.dataset.opJs = '';
+                let preference = 'system';
+
+                try {
+                    preference = localStorage.getItem('opervia-theme') || 'system';
+                } catch (error) {
+                    // Storage unavailable
+                }
+
+                if (!['light', 'dark', 'system'].includes(preference)) {
+                    preference = 'system';
+                }
+
+                const systemDark = window.matchMedia(
+                    '(prefers-color-scheme: dark)'
+                ).matches;
+
+                const theme = preference === 'system'
+                    ? (systemDark ? 'dark' : 'light')
+                    : preference;
+
+                root.dataset.bsTheme = theme;
+                root.dataset.themePreference = preference;
+                root.style.colorScheme = theme;
+            })();
+        </script>
+
+        <title>{% block title %}Accueil{% endblock %} | Opervia</title>
+        {% block metadata %}{% endblock %}
+
+        {% block stylesheets %}{% endblock %}
+
+        {% block javascripts %}
+            {% block importmap %}
+                {{ importmap('app') }}
+            {% endblock %}
+        {% endblock %}
+    </head>
+
+    <body>
+        {% block body %}{% endblock %}
+    </body>
+</html>

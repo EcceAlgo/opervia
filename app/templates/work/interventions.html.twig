@@ -1,0 +1,15 @@
+{% extends 'layouts/work.html.twig' %}
+{% import 'work/_ui.html.twig' as ui %}
+{% block title %}{{ manager ? 'Interventions' : 'Mes interventions' }}{% endblock %}
+{% block content %}
+    <h1>{{ manager ? 'Interventions' : (history ? 'Mon historique' : 'Mes interventions') }}</h1>
+    {% if manager %}
+        {{ ui.filters(q, statuses, status) }}
+    {% else %}
+        <div class="op-work-actions my-3">
+            <a class="op-button op-button--secondary" href="{{ path('employee_dashboard', history ? {} : {historique: 1}) }}">{{ history ? 'Interventions actives' : 'Afficher mon historique' }}</a>
+        </div>
+    {% endif %}
+    <div class="op-work-panel">{% include 'work/_intervention_table.html.twig' with {items: items, manager: manager} only %}</div>
+    {{ ui.pagination(page, pages) }}
+{% endblock %}

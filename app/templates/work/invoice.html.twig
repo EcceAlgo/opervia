@@ -1,0 +1,10 @@
+{% extends 'layouts/work.html.twig' %}
+{% block title %}Facture {{ invoice.reference }}{% endblock %}
+{% block content %}
+    <a href="{{ path('manager_order', {id: invoice.serviceOrder.id}) }}">Retour à la commande</a>
+    <div class="op-work-heading mt-3">
+        <h1>{{ invoice.reference }}</h1>
+        <a class="op-button op-button--primary" href="{{ path('manager_invoice_pdf', {id: invoice.id}) }}" data-turbo="false">Télécharger le PDF</a>
+    </div>
+    <div class="op-work-panel mt-4">{% include 'work/_invoice_details.html.twig' %}</div>
+{% endblock %}

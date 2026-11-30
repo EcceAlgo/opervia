@@ -1,0 +1,55 @@
+{% extends 'layouts/work.html.twig' %}
+{% import 'work/_ui.html.twig' as ui %}
+{% set record_name %}{% include 'work/_catalog_name.html.twig' %}{% endset %}
+{% set parameters = {section: section, resource: resource, id: record.id} %}
+{% block title %}{{ record_name|striptags|trim }}{% endblock %}
+{% block content %}
+    <a href="{{ path('catalog_index', {section: section, resource: resource}) }}">Retour à la liste</a>
+    <h1 class="mt-3">{{ record_name }}</h1>
+    <div class="op-work-panel my-4">
+        <dl>
+            {% if resource != 'qualifications' %}<dt>État</dt><dd>{% include 'work/_catalog_state.html.twig' %}</dd>{% endif %}
+            {% if resource == 'clients' %}
+                <dt>Contact</dt><dd>{{ record.email }}{% if record.phone %} · {{ record.phone }}{% endif %}</dd>
+                <dt>Entreprise</dt><dd>{{ record.companyName ?: 'Non renseignée' }}</dd>
+                <dt>Adresses</dt>
+                {% for address in record.addresses %}<dd><a href="{{ path('catalog_show', {section: section, resource: 'adresses', id: address.id}) }}">{% include 'work/_address.html.twig' %}</a></dd>{% else %}<dd>Aucune adresse enregistrée</dd>{% endfor %}
+            {% elseif resource == 'adresses' %}
+                <dt>Adresse</dt><dd>{% include 'work/_address.html.twig' with {address: record} only %}</dd>
+                <dt>Client</dt><dd><a href="{{ path('catalog_show', {section: section, resource: 'clients', id: record.customer.id}) }}">{{ record.customer.firstName }} {{ record.customer.lastName }}</a></dd>
+            {% elseif resource == 'employes' %}
+                <dt>Coordonnées</dt><dd>{{ record.account.email }}{% if record.phone %} · {{ record.phone }}{% endif %}</dd>
+                <dt>Qualification</dt><dd>{{ record.qualification.name }}</dd>
+                {% set used = counts[record.id] ?? 0 %}
+                {% set maximum = record.qualification.maxActiveInterventions %}
+                <dt>Capacité utilisée</dt><dd>{{ used }}/{{ maximum }}</dd>
+                <dt>Capacité restante</dt><dd>{{ record.account.active ? max(0, maximum - used) : 0 }}</dd>
+            {% elseif resource == 'utilisateurs' %}
+                <dt>Rôles</dt><dd>{{ record.roles|join(', ') }}</dd>
+            {% elseif resource == 'qualifications' %}
+                <dt>Code</dt><dd>{{ record.code }}</dd><dt>Capacité maximale</dt><dd>{{ record.maxActiveInterventions }}</dd>
+            {% else %}
+                <dt>Code</dt><dd>{{ record.code }}</dd><dt>Description</dt><dd class="op-work-description">{{ record.description ?: 'Non renseignée' }}</dd>
+            {% endif %}
+        </dl>
+    </div>
+    <div class="op-work-actions">
+        {% if resource == 'adresses' and record.serviceOrders is not empty %}
+            <p class="mb-0">Cette adresse figure dans une commande. Créez une nouvelle adresse pour conserver l’historique.</p>
+        {% else %}
+            <a class="op-button op-button--primary" href="{{ path('catalog_edit', parameters) }}">Modifier</a>
+        {% endif %}
+        {% if resource == 'clients' and not record.archived %}
+            <a class="op-button op-button--secondary" href="{{ path('manager_customer_address_new', {id: record.id}) }}">Ajouter une adresse</a>
+        {% endif %}
+        {% if resource in ['clients', 'adresses'] and not record.archived %}
+            {{ ui.action(path('catalog_state', parameters|merge({operation: 'archive'})), 'catalog_' ~ resource ~ '_' ~ record.id ~ '_archive', 'Archiver') }}
+        {% elseif resource == 'prestations' or (resource == 'utilisateurs' and record.id != app.user.id) %}
+            {% set operation = record.active ? 'deactivate' : 'activate' %}
+            {{ ui.action(path('catalog_state', parameters|merge({operation: operation})), 'catalog_' ~ resource ~ '_' ~ record.id ~ '_' ~ operation, record.active ? 'Désactiver' : 'Réactiver') }}
+        {% elseif resource == 'employes' and record.account.id != app.user.id and (section == 'admin' or record.account.employeeRoleOnly) %}
+            {% set operation = record.account.active ? 'deactivate' : 'activate' %}
+            {{ ui.action(path('catalog_state', parameters|merge({operation: operation})), 'catalog_' ~ resource ~ '_' ~ record.id ~ '_' ~ operation, record.account.active ? 'Désactiver le compte' : 'Réactiver le compte') }}
+        {% endif %}
+    </div>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% macro status(value) %}
+    {% set names = {pending: 'En attente', validated: 'Validée', assigned: 'Affectée', in_progress: 'En cours', completed: 'Terminée', cancelled: 'Annulée', draft: 'Brouillon', issued: 'Émise', paid: 'Payée'} %}
+    {{ names[value] ?? value }}
+{% endmacro %}
+
+{% macro badge(value) %}
+    <span class="op-work-badge">{{ _self.status(value) }}</span>
+{% endmacro %}
+
+{% macro action(url, token, label, primary = false) %}
+    <form action="{{ url }}" method="post">
+        <input type="hidden" name="_token" value="{{ csrf_token(token) }}">
+        <button class="op-button op-button--{{ primary ? 'primary' : 'secondary' }}" type="submit">{{ label }}</button>
+    </form>
+{% endmacro %}
+
+{% macro filters(q, statuses, selected, filterState = false, state = '') %}
+    <form method="get" class="op-work-filters">
+        <label for="search">Rechercher
+            <input id="search" type="search" class="form-control" name="q" value="{{ q }}">
+        </label>
+        {% if statuses %}
+            <label for="status">Statut
+                <select class="form-select" name="status" id="status">
+                    <option value="">Tous</option>
+                    {% for item in statuses %}<option value="{{ item.value }}" {{ item.value == selected ? 'selected' }}>{{ _self.status(item.value) }}</option>{% endfor %}
+                </select>
+            </label>
+        {% endif %}
+        {% if filterState %}
+            <label for="state">État
+                <select class="form-select" name="state" id="state">
+                    <option value="">Tous</option><option value="active" {{ state == 'active' ? 'selected' }}>Actif</option><option value="inactive" {{ state == 'inactive' ? 'selected' }}>Inactif ou archivé</option>
+                </select>
+            </label>
+        {% endif %}
+        <button class="op-button op-button--secondary" type="submit">Filtrer</button>
+    </form>
+{% endmacro %}
+
+{% macro pagination(page, pages) %}
+    {% if page > 1 or pages > 1 %}
+        {% set parameters = app.request.query.all|merge(app.current_route_parameters) %}
+        <nav class="op-work-actions mt-3" aria-label="Pagination">
+            {% if page > 1 %}
+                <a class="op-button op-button--secondary" href="{{ path(app.current_route, parameters|merge({page: page - 1})) }}">Précédente</a>
+            {% endif %}
+            <span>Page {{ page }} sur {{ pages }}</span>
+            {% if page < pages %}
+                <a class="op-button op-button--secondary" href="{{ path(app.current_route, parameters|merge({page: page + 1})) }}">Suivante</a>
+            {% endif %}
+        </nav>
+    {% endif %}
+{% endmacro %}

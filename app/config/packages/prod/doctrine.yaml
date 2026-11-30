@@ -1,0 +1,11 @@
+doctrine:
+    dbal:
+        # Compose supplies the credentials separately, including passwords containing URI characters.
+        url: null
+        driver: pdo_pgsql
+        host: '%env(default::POSTGRES_HOST)%'
+        dbname: '%env(default::POSTGRES_DB)%'
+        user: '%env(default::POSTGRES_USER)%'
+        password: '%env(default::POSTGRES_PASSWORD)%'
+        server_version: '16'
+        charset: utf8

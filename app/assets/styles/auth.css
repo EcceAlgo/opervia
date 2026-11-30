@@ -1,0 +1,244 @@
+.op-auth {
+    display: grid;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: var(--op-background);
+}
+
+.op-auth-showcase {
+    display: none;
+}
+
+.op-auth-main {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    min-width: 0;
+    padding: clamp(.85rem, 3.5vw, 2.25rem) clamp(1rem, 4vw, 3rem);
+    background: radial-gradient(ellipse at 100% 0, var(--op-hero-glow), transparent 55%);
+}
+
+.op-auth-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+}
+
+.op-auth-content {
+    align-self: center;
+    justify-self: center;
+    width: min(100%, 28rem);
+    padding-block: clamp(2.4rem, 6vh, 4rem);
+}
+
+.op-auth-intro {
+    margin-bottom: 1.8rem;
+}
+
+.op-auth-intro h1 {
+    margin: .85rem 0 .55rem;
+    color: var(--op-text);
+    font-size: clamp(1.9rem, 4vw, 2.75rem);
+    font-weight: 800;
+    letter-spacing: -.055em;
+    line-height: 1.13;
+    text-wrap: balance;
+}
+
+.op-auth-intro p {
+    margin: 0;
+    color: var(--op-text-secondary);
+    font-size: 1rem;
+    line-height: 1.55;
+}
+
+.op-auth-error {
+    display: flex;
+    align-items: flex-start;
+    gap: .6rem;
+    margin-bottom: 1rem;
+    padding: .8rem .9rem;
+    border: 1px solid var(--op-danger);
+    border-radius: var(--op-radius-md);
+    background: var(--op-danger-surface);
+    color: var(--op-danger);
+    font-weight: 650;
+}
+
+.op-auth-error svg, .op-field label svg, .op-auth-back svg {
+    width: 1.125rem;
+    height: 1.125rem;
+    flex: none;
+}
+
+.op-auth-error p {
+    margin: 0;
+}
+
+.op-login-form, .op-field {
+    display: grid;
+}
+
+.op-login-form {
+    gap: 1.15rem;
+}
+
+.op-field {
+    position: relative;
+    gap: .45rem;
+}
+
+.op-field label {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    width: fit-content;
+    color: var(--op-text);
+    font-weight: 750;
+}
+
+.op-field label svg {
+    color: var(--op-primary);
+}
+
+.op-field input {
+    width: 100%;
+    min-height: 3.25rem;
+    padding: .65rem .9rem;
+    border: 1px solid var(--op-control-border);
+    border-radius: var(--op-radius-md);
+    background: var(--op-surface);
+    color: var(--op-text);
+    font: inherit;
+    font-size: 1rem;
+}
+
+.op-field input::placeholder {
+    color: var(--op-text-secondary);
+    opacity: 1;
+}
+
+.op-field input:focus-visible {
+    outline-offset: 2px;
+}
+
+.op-password {
+    position: relative;
+}
+
+.op-password input {
+    padding-right: 3.35rem;
+}
+
+.op-password-toggle {
+    position: absolute;
+    top: 50%;
+    right: .25rem;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--op-radius-sm);
+    background: transparent;
+    color: var(--op-text-secondary);
+    cursor: pointer;
+    transform: translateY(-50%);
+}
+
+.op-password-toggle:hover {
+    color: var(--op-primary);
+    background: var(--op-highlight);
+}
+
+.op-password-toggle:focus-visible {
+    outline-offset: 0;
+}
+
+.op-password-toggle svg {
+    display: block;
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
+.op-password-toggle[hidden], .op-password-toggle [hidden] {
+    display: none;
+}
+
+.op-login-submit {
+    width: 100%;
+    min-height: 3.25rem;
+    margin-top: .25rem;
+}
+
+.op-auth-back {
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    min-height: 2.75rem;
+    margin-top: 1.05rem;
+    color: var(--op-primary);
+    font-weight: 750;
+    text-decoration: none;
+}
+
+.op-auth-back:hover {
+    color: var(--op-primary);
+    text-decoration: underline;
+}
+
+@media (min-width: 58rem) {
+    .op-auth {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr);
+    }
+
+    .op-auth-header {
+        justify-content: end;
+    }
+
+    .op-auth-mobile-brand {
+        display: none;
+    }
+
+    .op-auth-showcase {
+        --op-text: #f2f6fc;
+        --op-primary: #56e9b4;
+
+        display: block;
+        min-width: 0;
+        border-right: 1px solid var(--op-border);
+        background:
+            linear-gradient(160deg, rgb(6 23 34 / 95%) 4%, rgb(6 23 34 / 83%) 43%, rgb(11 41 47 / 15%) 78%),
+            linear-gradient(90deg, rgb(4 22 29 / 48%), transparent 82%),
+            url("../images/cleaning-lobby.webp") 59% center / cover no-repeat #102d32;
+    }
+
+    .op-auth-showcase-inner {
+        display: grid;
+        align-content: start;
+        gap: clamp(4rem, 14vh, 10rem);
+        min-height: 100%;
+        padding: clamp(2.5rem, 5vw, 5rem);
+    }
+
+    .op-auth-showcase-copy {
+        display: grid;
+        gap: 1.05rem;
+    }
+
+    .op-auth-strapline {
+        max-width: 15ch;
+        margin: 0;
+        color: var(--op-text);
+        font-size: clamp(2rem, 3.5vw, 3.75rem);
+        font-weight: 800;
+        letter-spacing: -.055em;
+        line-height: 1.12;
+    }
+
+    .op-auth-strapline em {
+        color: var(--op-primary);
+        font-style: normal;
+    }
+}

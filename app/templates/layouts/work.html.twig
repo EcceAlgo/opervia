@@ -1,0 +1,48 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+    <a class="op-skip-link" href="#main-content">Aller au contenu</a>
+    <header class="op-work-header">
+        {% include 'components/brand.html.twig' %}
+        <div>
+            {% include 'components/theme_switcher.html.twig' %}
+            <form action="{{ path('app_logout') }}" method="post" data-turbo="false">
+                <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('logout') }}">
+                <button type="submit" class="op-button op-button--secondary">Déconnexion</button>
+            </form>
+        </div>
+    </header>
+
+    <div class="op-work-shell">
+        <aside class="op-work-sidebar">
+            <nav aria-label="Espace de travail">
+                {% if is_granted('ROLE_MANAGER') %}
+                    <a href="{{ path('manager_dashboard') }}">Tableau de bord</a>
+                    <a href="{{ path('manager_orders') }}">Commandes</a>
+                    <a href="{{ path('manager_interventions') }}">Interventions</a>
+                    {% for key, label in {clients: 'Clients', adresses: 'Adresses', employes: 'Employés'} %}
+                        <a href="{{ path('catalog_index', {section: 'manager', resource: key}) }}">{{ label }}</a>
+                    {% endfor %}
+                {% endif %}
+                {% if is_granted('EMPLOYEE_ACCESS') %}
+                    <a href="{{ path('employee_dashboard') }}">Mes interventions</a>
+                    <a href="{{ path('employee_dashboard', {historique: 1}) }}">Mon historique</a>
+                {% endif %}
+                {% if is_granted('ROLE_ADMIN') %}
+                    <a href="{{ path('admin_dashboard') }}">Administration</a>
+                    {% for key, label in {utilisateurs: 'Utilisateurs', employes: 'Profils employés', qualifications: 'Qualifications', prestations: 'Types de prestations'} %}
+                        <a href="{{ path('catalog_index', {section: 'admin', resource: key}) }}">{{ label }}</a>
+                    {% endfor %}
+                {% endif %}
+            </nav>
+        </aside>
+        <main id="main-content" class="op-work-main" tabindex="-1">
+            {% for kind, messages in app.flashes(['success', 'danger']) %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ kind }}" role="{{ kind == 'danger' ? 'alert' : 'status' }}">{{ message }}</div>
+                {% endfor %}
+            {% endfor %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+{% endblock %}

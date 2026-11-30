@@ -1,0 +1,53 @@
+{% extends 'layouts/auth.html.twig' %}
+
+{% block title %}Connexion{% endblock %}
+
+{% block metadata %}
+    <meta name="turbo-cache-control" content="no-cache">
+{% endblock %}
+
+{% block content %}
+    <div class="op-auth-intro">
+        <span class="op-icon-tile"><i data-lucide="layers" aria-hidden="true"></i></span>
+        <h1>Connexion à votre espace</h1>
+        <p>Utilisez l’adresse e-mail associée à votre compte.</p>
+    </div>
+
+    {% if error %}
+        <div class="op-auth-error alert-danger" id="login-error" role="alert">
+            <i data-lucide="circle-alert" aria-hidden="true"></i>
+            <p>{{ error.messageKey|trans(error.messageData, 'security', 'fr') }}</p>
+        </div>
+    {% endif %}
+
+    <form class="op-login-form" method="post" action="{{ path('app_login') }}"{% if error %} aria-describedby="login-error"{% endif %}>
+        <div class="op-field">
+            <label for="username"><i data-lucide="mail" aria-hidden="true"></i> Adresse e-mail</label>
+            <input type="email" id="username" name="_username" value="{{ last_username }}"
+                   placeholder="nom@exemple.fr" autocomplete="username" required>
+        </div>
+
+        <div class="op-field" data-controller="password-visibility" data-action="turbo:before-cache@document->password-visibility#hide">
+            <label for="password"><i data-lucide="lock-keyhole" aria-hidden="true"></i> Mot de passe</label>
+            <div class="op-password">
+                <input type="password" id="password" name="_password" data-password-visibility-target="input"
+                       autocomplete="current-password" required>
+                <button type="button" class="op-password-toggle" aria-label="Afficher le mot de passe" aria-controls="password"
+                        data-action="password-visibility#toggle" data-password-visibility-target="toggle" hidden>
+                    <span data-password-visibility-target="showIcon"><i data-lucide="eye" aria-hidden="true"></i></span>
+                    <span data-password-visibility-target="hideIcon" hidden><i data-lucide="eye-off" aria-hidden="true"></i></span>
+                </button>
+            </div>
+        </div>
+
+        <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('authenticate') }}">
+
+        <button type="submit" class="op-button op-button--primary op-login-submit">
+            <i data-lucide="log-in" aria-hidden="true"></i> Se connecter
+        </button>
+    </form>
+
+    <a class="op-auth-back" href="{{ path('app_home') }}">
+        <i data-lucide="arrow-left" aria-hidden="true"></i> Retour à l’accueil
+    </a>
+{% endblock %}

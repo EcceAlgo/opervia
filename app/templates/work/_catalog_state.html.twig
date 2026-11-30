@@ -1,0 +1,7 @@
+{% if resource in ['clients', 'adresses'] %}
+    {{ record.archived ? 'Archivé' : 'Actif' }}
+{% elseif resource == 'employes' %}
+    {{ record.account.active ? 'Compte actif' : 'Compte désactivé' }}
+{% elseif resource in ['utilisateurs', 'prestations'] %}
+    {{ record.active ? 'Actif' : 'Désactivé' }}
+{% endif %}

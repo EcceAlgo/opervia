@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <title>Facture {{ invoice.reference }}</title>
+    <style>
+        body { font: 11pt "DejaVu Sans", sans-serif; color: #102031; }
+        h1 { color: #087354; font-size: 22pt; }
+        .notice { color: #475569; }
+        dt { font-weight: bold; }
+        dd { margin: .15em 0 .65em; }
+        table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+        th, td { border-bottom: 1px solid #dbe5e7; padding: .5em; text-align: left; overflow-wrap: break-word; }
+    </style>
+</head>
+<body>
+    <h1>Opervia · {{ invoice.reference }}</h1>
+    {% include 'work/_invoice_details.html.twig' %}
+</body>
+</html>
